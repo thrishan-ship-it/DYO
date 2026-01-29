@@ -1,0 +1,30 @@
+{
+  "compilerOptions": {
+    "target": "esnext",
+    "lib": ["dom", "dom.iterable", "esnext"],
+    "module": "commonjs", // Playwright often needs commonjs for Node environment
+    "moduleResolution": "node",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "allowJs": true,
+    "checkJs": false,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "strict": true,
+    "forceConsistentCasingInFileNames": true,
+    "noFallthroughCasesInSwitch": true,
+    "jsx": "react-jsx",
+    "downlevelIteration": true,
+    
+    // --- CRITICAL ADDITIONS FOR PATH RESOLUTION ---
+    "baseUrl": ".", // Set project root as the base for all module lookups
+    "paths": {
+      // Define an explicit alias for the 'pages' directory
+      "@pages/*": ["pages/*"] 
+    }
+  },
+  // --- CRITICAL FIX: Include all TS files, not just 'src' ---
+  "include": ["**/*.ts"], 
+  "exclude": ["node_modules", "dist"]
+}
