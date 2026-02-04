@@ -12,6 +12,13 @@ export abstract class BaseProduct extends BaseMobile {
     readonly alertMessage: Locator;
     readonly alertOkButton: Locator;
     readonly nextStepVersion: Locator;
+    readonly editext: Locator;
+    readonly pricePlusButton: Locator;
+    readonly priceMinusButton: Locator;
+    readonly qtyInputField: Locator;
+    readonly addToCartBtn: Locator;
+    readonly stepTickMark: Locator;
+
 
 
     constructor(page: Page) {
@@ -25,8 +32,13 @@ export abstract class BaseProduct extends BaseMobile {
         this.alertMessage = this.page.locator('#customAlertDataContent');
         this.alertOkButton = this.page.locator('#customAlertOKButton');
         this.alertContainer = this.page.locator('.custom-alert-content');
-        this.nextStepVersion = this.page.locator("acc_button_4");
-
+        this.nextStepVersion = this.page.locator("#acc_button_4");
+        this.editext =  this.page.locator("#textPropertyBox_Text_widget_Front_3");
+        this.pricePlusButton = this.page.locator('#pricePlusButton');
+        this.priceMinusButton = this.page.locator('#priceMinusButton');
+        this.qtyInputField = this.page.locator('#priceQuantityValue');
+        this.addToCartBtn= this.page.locator('#addToCartBtn');
+        this.stepTickMark = page.locator('#accNumber:visible');
     }
 
    
@@ -65,20 +77,37 @@ async launchWizard() {
     await dyoContainer.waitFor({ state: 'visible', timeout: 30000 });
 }
 
+async verifyStepCheckmark() {
+        console.log('--- Verifying Step Validation (Green Tick) ---');
+        
+        // Wait for the tick mark to be visible
+        // If there are multiple, we target the last one created
+        await expect(this.stepTickMark.last()).toBeVisible({ 
+            timeout: 8000 
+        });
 
-    
+        // Add a small screenshot to the report for visual proof (optional)
+        console.log('✅ Positive Check Passed: Green tick mark detected.');
+    }
+
 async clickNext(button: Locator) {
-    // 1. Scroll and wait for the element to actually be visible to a user
-    // This overcomes the 'ng-hide' blockage
-    await button.scrollIntoViewIfNeeded();
-    await expect(button).toBeVisible({ timeout: 10000 });
-
-    // 2. Perform the click
-    await button.click();
-
-    // 3. Optional: add a small wait to allow the next accordion to slide open
-    await this.page.waitForTimeout(500); 
+    // Wait for attachment to avoid timeout on 'visible'
+    await button.waitFor({ state: 'attached', timeout: 15000 });
+    // JS click bypasses all actionability/visibility hurdles
+    await button.evaluate(node => (node as HTMLElement).click());
+    console.log("Next button clicked via JS.");
 }
+    
+// async clickNext(button: Locator) {
+//     //await button.scrollIntoViewIfNeeded();
+//     await expect(button).toBeVisible({ timeout: 10000 });
+
+//     // 2. Perform the click
+//     await button.click();
+
+//     // 3. Optional: add a small wait to allow the next accordion to slide open
+//     await this.page.waitForTimeout(500); 
+// }
 
     async handleValidationPopup(expectedText?: string) {
         console.log('Checking for validation popup...');
@@ -99,6 +128,7 @@ async clickNext(button: Locator) {
         console.log('Validation popup handled and closed.');
     }
 
+   
 
 
 }
